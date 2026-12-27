@@ -280,12 +280,10 @@ scene.render.fps = 30
 scene.render.resolution_x = 1920
 scene.render.resolution_y = 1080
 scene.render.resolution_percentage = 50
-scene.render.engine = "BLENDER_EEVEE_NEXT" if hasattr(scene, "eevee") is False else "BLENDER_EEVEE"
-if hasattr(scene, "eevee"):
-    scene.eevee.use_gtao = True
-    scene.eevee.gtao_distance = 3
-    scene.eevee.gtao_factor = 1.25
-    scene.eevee.use_soft_shadows = True
+# Blender 4.x/5.x use Eevee Next; Blender 3.6 uses the legacy Eevee engine.
+scene.render.engine = "BLENDER_EEVEE_NEXT" if bpy.app.version >= (4, 2, 0) else "BLENDER_EEVEE"
+# Ambient occlusion and soft shadows are configured in the Eevee render engine UI
+# in modern Blender versions; legacy SceneEEVEE properties were removed in Blender 5.
 scene.render.image_settings.file_format = "PNG"
 scene.render.film_transparent = False
 scene.render.use_file_extension = True
@@ -293,7 +291,9 @@ scene.render.filepath = "//renders/crash_"
 scene.camera.data.dof.use_dof = True
 scene.camera.data.dof.focus_object = target
 scene.camera.data.dof.aperture_fstop = 4.0
-scene.render.use_motion_blur = True
+# Motion blur API differs between Eevee generations; enable only when supported.
+if hasattr(scene, "eevee") and hasattr(scene.eevee, "use_motion_blur"):
+    scene.eevee.use_motion_blur = True
 scene.view_settings.view_transform = "AgX"
 scene.view_settings.look = "AgX - Medium High Contrast"
 scene.use_nodes = True
@@ -308,17 +308,32 @@ comp = nt.nodes.new("CompositorNodeComposite")
 nt.links.new(rl.outputs["Image"], glare.inputs["Image"])
 nt.links.new(glare.outputs["Image"], comp.inputs["Image"])
 
-# Smooth animation interpolation
+# Smooth animation interpolation where the legacy F-Curve API is available.
 for obj in scene.objects:
-    if obj.animation_data and obj.animation_data.action:
-        for fc in obj.animation_data.action.fcurves:
+    animation_data = obj.animation_data
+    action = animation_data.action if animation_data else None
+    if action and hasattr(action, "fcurves"):
+        for fc in action.fcurves:
             for key in fc.keyframe_points:
                 key.interpolation = "BEZIER"
 
-# Save project and render a hero-frame still for quick verification
-os.makedirs(bpy.path.abspath("//renders"), exist_ok=True)
+# Use explicit paths rooted at the checked-out repository. This avoids Blender's
+# // path ambiguity when running in background mode without an existing .blend.
+project_root = os.getcwd()
+renders_dir = os.path.join(project_root, "renders")
+os.makedirs(renders_dir, exist_ok=True)
+blend_path = os.path.join(project_root, "CINEMATIC_CRASH.blend")
+preview_path = os.path.join(renders_dir, "hero_frame.png")
+
 scene.frame_set(48)
-bpy.ops.wm.save_as_mainfile(filepath=bpy.path.abspath("//CINEMATIC_CRASH.blend"))
-scene.render.filepath = bpy.path.abspath("//renders/hero_frame.png")
+bpy.ops.wm.save_as_mainfile(filepath=blend_path)
+if not os.path.isfile(blend_path) or os.path.getsize(blend_path) == 0:
+    raise RuntimeError("Blender project file was not created: " + blend_path)
+
+scene.render.filepath = preview_path
 bpy.ops.render.render(write_still=True)
+if not os.path.isfile(preview_path) or os.path.getsize(preview_path) == 0:
+    raise RuntimeError("Hero-frame preview was not rendered: " + preview_path)
 print("CINEMATIC_CRASH: scene saved and hero frame rendered.")
+print("BLEND_FILE=" + blend_path)
+print("PREVIEW_FILE=" + preview_path)
