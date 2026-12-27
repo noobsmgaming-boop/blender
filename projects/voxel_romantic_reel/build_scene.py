@@ -59,6 +59,6 @@ for f,x in [(1,-.7),(450,.4),(900,0)]: cam.location.x=x; cam.keyframe_insert(dat
 bpy.ops.object.light_add(type="AREA",location=(-5,-9,13)); key=bpy.context.object; key.data.energy=1700; key.data.shape="DISK"; key.data.size=9
 bpy.ops.object.light_add(type="AREA",location=(5,3,11)); rim=bpy.context.object; rim.data.energy=900; rim.data.color=(.4,.55,1); rim.data.size=7
 w=bpy.data.worlds.new("Indigo night") if not bpy.data.worlds else bpy.data.worlds[0]; bpy.context.scene.world=w; w.use_nodes=True; w.node_tree.nodes["Background"].inputs[0].default_value=(.018,.025,.09,1); w.node_tree.nodes["Background"].inputs[1].default_value=.35
-sc=bpy.context.scene; sc.render.engine="BLENDER_EEVEE_NEXT"; sc.render.resolution_x=720; sc.render.resolution_y=1280; sc.render.resolution_percentage=100; sc.render.fps=30; sc.frame_start=1; sc.frame_end=900; sc.view_settings.view_transform="AgX"; sc.render.image_settings.file_format="PNG"; sc.render.filepath=os.path.join(OUT,"renders","hero_frame.png"); sc.frame_set(360)
+sc=bpy.context.scene; sc.render.engine="BLENDER_EEVEE"; sc.render.resolution_x=720; sc.render.resolution_y=1280; sc.render.resolution_percentage=100; sc.render.fps=30; sc.frame_start=1; sc.frame_end=900; sc.view_settings.view_transform="AgX"; sc.render.image_settings.file_format="PNG"; sc.render.filepath=os.path.join(OUT,"renders","hero_frame.png"); sc.frame_set(360)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT,"VOXEL_ROMANTIC_REEL.blend")); bpy.ops.render.render(write_still=True)
 print("Voxel romantic reel project created",OUT)
