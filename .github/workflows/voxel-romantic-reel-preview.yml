@@ -19,7 +19,12 @@ jobs:
       - name: Build scene and render preview
         run: |
           mkdir -p output
+          set -euxo pipefail
           VOXEL_OUT="$PWD/output" blender --background --python projects/voxel_romantic_reel/build_scene.py
+          echo "Generated files:"
+          find output -maxdepth 3 -type f -printf "%p (%s bytes)\\n"
+          test -s output/VOXEL_ROMANTIC_REEL.blend
+          test -s output/renders/hero_frame.png
       - name: Upload project and preview
         uses: actions/upload-artifact@v4
         with:
