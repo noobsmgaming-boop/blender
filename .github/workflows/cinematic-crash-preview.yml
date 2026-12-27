@@ -1,0 +1,27 @@
+name: Blender scene smoke test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-scene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Generate scene and render hero frame
+        run: |
+          mkdir -p artifacts
+          blender --background --python projects/cinematic_crash/build_scene.py
+      - name: Upload Blender project and preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: cinematic-crash-preview
+          path: |
+            CINEMATIC_CRASH.blend
+            renders/hero_frame.png
+          if-no-files-found: error
