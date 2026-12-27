@@ -15,8 +15,11 @@ jobs:
           sudo apt-get install -y blender
       - name: Generate scene and render hero frame
         run: |
-          mkdir -p artifacts
-          blender --background --python projects/cinematic_crash/build_scene.py
+          mkdir -p renders
+          blender --background --python-exit-code 1 --python projects/cinematic_crash/build_scene.py
+          test -s CINEMATIC_CRASH.blend
+          test -s renders/hero_frame.png
+          ls -lh CINEMATIC_CRASH.blend renders/hero_frame.png
       - name: Upload Blender project and preview
         uses: actions/upload-artifact@v4
         with:
