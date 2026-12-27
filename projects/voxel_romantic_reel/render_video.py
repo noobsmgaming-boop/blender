@@ -14,12 +14,11 @@ sc.render.resolution_x = 720
 sc.render.resolution_y = 1280
 sc.render.resolution_percentage = 100
 sc.render.fps = 30
-sc.render.image_settings.file_format = "FFMPEG"
-sc.render.ffmpeg.format = "MPEG4"
-sc.render.ffmpeg.codec = "H264"
-sc.render.ffmpeg.constant_rate_factor = "MEDIUM"
-sc.render.ffmpeg.ffmpeg_preset = "GOOD"
-sc.render.filepath = os.path.join(out, "VOXEL_ROMANTIC_REEL")
+sc.render.image_settings.file_format = "PNG"
+sc.render.image_settings.color_mode = "RGB"
+frames_dir = os.path.join(out, "frames")
+os.makedirs(frames_dir, exist_ok=True)
+sc.render.filepath = os.path.join(frames_dir, "frame_")
 sc.render.use_file_extension = True
 sc.render.threads_mode = "FIXED"
 sc.render.threads = max(1, min(4, os.cpu_count() or 2))
@@ -55,18 +54,8 @@ if cam:
         cam.location = base + Vector((dx,0,dz))
         cam.keyframe_insert(data_path="location", frame=frame)
 
-# Smooth interpolation keeps motion cinematic rather than stepped.
-for obj in bpy.data.objects:
-    if obj.animation_data and obj.animation_data.action:
-        for fc in obj.animation_data.action.fcurves:
-            for kp in fc.keyframe_points:
-                kp.interpolation = "BEZIER"
-
 sc.frame_set(1)
 bpy.ops.wm.save_as_mainfile(filepath=blend)
-print("Rendering 30-second vertical H.264 Reel to", sc.render.filepath)
+print("Rendering 30-second vertical PNG sequence to", sc.render.filepath)
 bpy.ops.render.render(animation=True)
-video = sc.render.filepath + ".mp4"
-if not os.path.isfile(video) or os.path.getsize(video) < 100000:
-    raise RuntimeError("MP4 missing or unexpectedly small: " + video)
-print("VIDEO_READY", video, os.path.getsize(video))
+print("FRAME_SEQUENCE_READY", frames_dir)
