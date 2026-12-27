@@ -26,10 +26,16 @@ jobs:
           find output -maxdepth 3 -type f -printf "%p (%s bytes)\\n"
           test -s output/VOXEL_ROMANTIC_REEL.blend
           test -s output/renders/hero_frame.png
-      - name: Render animated 30-second MP4
+      - name: Render animated 30-second PNG sequence
         run: |
           set -euxo pipefail
           VOXEL_OUT="$PWD/output" blender --background --python projects/voxel_romantic_reel/render_video.py
+          test -s output/frames/frame_0001.png
+          test -s output/frames/frame_0900.png
+      - name: Encode MP4 with FFmpeg
+        run: |
+          set -euxo pipefail
+          ffmpeg -hide_banner -y -framerate 30 -start_number 1 -i output/frames/frame_%04d.png -frames:v 900 -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -movflags +faststart output/VOXEL_ROMANTIC_REEL.mp4
           test -s output/VOXEL_ROMANTIC_REEL.mp4
           ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 output/VOXEL_ROMANTIC_REEL.mp4
       - name: Upload finished video and project
