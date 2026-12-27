@@ -2,6 +2,12 @@ name: Blender scene smoke test
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/cinematic-crash-starter
+    paths:
+      - "projects/cinematic_crash/**"
+      - ".github/workflows/cinematic-crash-preview.yml"
 
 jobs:
   build-scene:
